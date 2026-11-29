@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10172b"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Polyglot Pro"><meta name="description" content="Polyglot Academy - منصة تعلم الإسبانية والصينية والكورية واليابانية والتركية والروسية والفرنسية والألمانية والدارجة المغربية">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css?v=36">
+<title>Polyglot Academy Pro</title>
+</head>
+<body>
+<script>if(localStorage.getItem("polyglot-theme")==="dark")document.body.classList.add("dark")</script>
+<aside class="sidebar" id="sidebar">
+ <a class="brand" href="#"><span class="brand-icon">文</span><span><b>Polyglot</b><small>ACADEMY PRO</small></span></a>
+ <div class="user-card"><div class="avatar">Y</div><div><b>متعلم جديد</b><small>المستوى A1 · مبتدئ</small></div><span class="online"></span></div>
+ <div class="nav-label">مساحة التعلم</div>
+ <nav>
+  <button class="nav active" data-page="dashboard"><i>⌂</i> الرئيسية</button>
+  <button class="nav" data-page="languages"><i>🌍</i> اللغات والمناهج</button>
+  <button class="nav" data-page="alphabet"><i>🔤</i> النطق والحروف</button>
+  <button class="nav" data-page="tutor"><i>✦</i> المدرس الذكي <em>AI</em></button>
+  <button class="nav" data-page="practice"><i>✎</i> الاختبارات والتدريب</button>
+  <button class="nav" data-page="vocabulary"><i>▤</i> مفرداتي</button>
+  <button class="nav" data-page="review"><i>◷</i> المراجعة الذكية</button>
+  <button class="nav" data-page="stories"><i>📖</i> قصص</button>
+  <button class="nav" data-page="progress"><i>▥</i> تقريري</button>
+  <button class="nav" data-page="achievements"><i>🏅</i> إنجازاتي</button>
+ </nav>
+ <div class="sidebar-bottom"><div class="streak">🔥 <b id="streak">1</b> يوم متواصل</div><small>كل يوم تتعلم فيه، أنت أقرب للطلاقة.</small></div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+<main class="main">
+ <header class="topbar"><button class="menu" id="menuBtn">☰</button><div><small class="muted">مرحباً بك في رحلتك التعليمية</small><h2 id="pageTitle">لوحة التعلم</h2></div><div class="top-actions"><button class="icon-btn" id="rateBtn" title="سرعة النطق">🔊</button><button class="icon-btn" id="themeBtn" title="الوضع الليلي">🌙</button><button class="icon-btn" id="goalBtn" title="هدف اليوم">🎯</button><button class="icon-btn" id="settingsBtn" title="الإعدادات">⚙</button><div class="user-mini">Y</div></div></header>
+ <section id="content"></section>
+ <footer>Polyglot Academy Pro <span>•</span> Learn a language. Discover a world.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script src="content.js?v=36"></script>
+<script src="grammar.js?v=36"></script>
+<script src="units2.js?v=36"></script>
+<script src="grammar2.js?v=36"></script>
+<script src="verbs.js?v=36"></script>
+<script src="quizlogic.js?v=36"></script>
+<script src="alphabet.js?v=36"></script>
+<script src="zh.js?v=36"></script>
+<script src="ko.js?v=36"></script>
+<script src="ja.js?v=36"></script>
+<script src="tr.js?v=36"></script>
+<script src="ma.js?v=36"></script>
+<script src="ma2.js?v=36"></script>
+<script src="ma3.js?v=36"></script>
+<script src="ma4.js?v=36"></script>
+<script src="arpron.js?v=36"></script>
+<script src="gpron1.js?v=36"></script>
+<script src="gpron2.js?v=36"></script>
+<script src="gfix1.js?v=36"></script>
+<script src="gfix2.js?v=36"></script>
+<script src="units3.js?v=36"></script><script src="ipa-data.js?v=36"></script><script src="tatoeba-data.js?v=36"></script><script src="wanakana.js?v=36"></script><script src="app.js?v=36"></script><script src="libs1.js?v=36"></script><script src="fw-data.js?v=36"></script><script src="libs2.js?v=36"></script>
+<script src="53-vpjs.js?v=36"></script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+(function(){
+var deferredPrompt=null;
+window.addEventListener("beforeinstallprompt",function(e){
+e.preventDefault();deferredPrompt=e;
+if(document.getElementById("pgInstallBtn"))return;
+var b=document.createElement("button");
+b.id="pgInstallBtn";
+b.textContent="⬇ ثبّت التطبيق";
+b.style.cssText="position:fixed;bottom:18px;left:18px;z-index:99999;background:#e5a13b;color:#10172b;border:0;border-radius:14px;padding:11px 18px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3);direction:rtl";
+b.onclick=function(){b.remove();if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null}};
+document.body.appendChild(b);
+setTimeout(function(){if(b.parentNode)b.remove()},45000);
+});
+window.addEventListener("appinstalled",function(){var b=document.getElementById("pgInstallBtn");if(b)b.remove()});
+})();
+</script>
+<script>
+/* In-app update prompt — replaces "close the app and open it twice".
+   Checks version.json (no-store) on load, on tab focus and every 10 minutes.
+   Reloading only unregisters the service worker and clears the Cache Storage;
+   it never touches localStorage or IndexedDB, so progress, settings, PDFs and
+   backups in StudyFlow (same origin) stay untouched. */
+(function(){
+var BUILD="2026-11-29-1";
+function show(){
+ if(document.getElementById("pgUpdate"))return;
+ var b=document.createElement("div");
+ b.id="pgUpdate";
+ b.innerHTML='<span>تحديث جديد للموقع متاح</span><button id="pgUpdateBtn">اضغط للتحديث</button>';
+ b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:100000;background:#e5a13b;color:#10172b;border-radius:14px;padding:12px 16px;font-family:inherit;font-size:14px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35);display:flex;gap:12px;align-items:center;direction:rtl;max-width:92vw";
+ document.body.appendChild(b);
+ document.getElementById("pgUpdateBtn").onclick=apply;
+}
+function apply(){
+ var btn=document.getElementById("pgUpdateBtn");
+ if(btn){btn.textContent="جارٍ التحديث...";btn.disabled=true}
+ var go=function(){location.replace(location.href.split("#")[0].split("?")[0]+"?u="+Date.now())};
+ var jobs=[];
+ try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}}catch(e){}
+ try{if(window.caches&&caches.keys){jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}}catch(e){}
+ Promise.all(jobs).then(go,go);
+}
+function check(){
+ if(!navigator.onLine)return;
+ window.pgCheckUpdate();
+}
+window.PG_BUILD=BUILD;
+window.pgCheckUpdate=function(){
+ return fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+  if(j&&j.build&&j.build!==BUILD){show();return true}
+  return false;
+ }).catch(function(){return null});
+};
+setTimeout(check,3000);
+setInterval(check,600000);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")check()});
+})();
+</script>
+</body></html>
