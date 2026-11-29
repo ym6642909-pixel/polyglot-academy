@@ -1,0 +1,267 @@
+/* libs2.js — most-frequent-words decks (November 2026 round).
+   FrequencyWords (MIT, https://github.com/hermitdave/FrequencyWords) — top 1000 words per
+   language from the 2018 OpenSubtitles word-frequency lists (fw-data.js).
+   Arabic glosses for the most frequent words are hand-written (Instinct, Nov 2026). */
+(function () {
+  "use strict";
+  var qs = function (s) { return document.querySelector(s); };
+
+  var FW_ORDER = ["es", "fr", "de", "ru", "zh", "ko", "ja", "tr"];
+  var fwLang = "es";
+  var fwSize = 100;
+  var fwOnlyAr = true;
+  var fwQuery = "";
+  var fwShown = 60;
+  var fwCache = {};
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function langOf(id) {
+    for (var i = 0; i < LANGS.length; i++) if (LANGS[i].id === id) return LANGS[i];
+    return LANGS[0];
+  }
+  function fwData(id) {
+    if (fwCache[id]) return fwCache[id];
+    var raw = (typeof FW_RAW !== "undefined" && FW_RAW[id]) || "";
+    var out = [];
+    if (raw) {
+      var parts = raw.split(" ");
+      for (var i = 0; i < parts.length; i++) {
+        var p = parts[i], k = p.lastIndexOf(":");
+        if (k < 1) continue;
+        out.push({ w: p.slice(0, k), c: +p.slice(k + 1), r: out.length + 1 });
+      }
+    }
+    fwCache[id] = out;
+    return out;
+  }
+  function arOf2(id, w) {
+    var g = (typeof FW_AR !== "undefined" && FW_AR[id]) || null;
+    return (g && g[w]) || "";
+  }
+  function knownSet(id) {
+    if (!db.fwKnown) db.fwKnown = {};
+    if (!Array.isArray(db.fwKnown[id])) db.fwKnown[id] = [];
+    return db.fwKnown[id];
+  }
+  function isKnown(id, w) { return knownSet(id).indexOf(w) > -1; }
+
+  function deck() {
+    var all = fwData(fwLang).slice(0, fwSize);
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var it = all[i];
+      it.ar = arOf2(fwLang, it.w);
+      if (fwOnlyAr && !it.ar && !fwQuery) continue;
+      if (fwQuery) {
+        var q = fwQuery.toLowerCase();
+        if (it.w.toLowerCase().indexOf(q) < 0 && (it.ar || "").toLowerCase().indexOf(q) < 0) continue;
+      }
+      out.push(it);
+    }
+    return out;
+  }
+
+  function cardHTML(it) {
+    var known = isKnown(fwLang, it.w);
+    return '<div class="fw-card' + (known ? " fw-known" : "") + '" data-w="' + esc(it.w) + '">' +
+      '<div class="fw-rank">#' + it.r + '</div>' +
+      '<div class="fw-main"><b class="fw-word" dir="auto">' + esc(it.w) + '</b>' +
+      (it.ar ? '<small class="fw-ar" dir="rtl">' + esc(it.ar) + '</small>' : '<small class="fw-ar fw-noar">بدون ترجمة بعد</small>') +
+      '</div>' +
+      '<div class="fw-btns">' +
+      '<button class="icon-btn sm fw-spk" title="اسمع الكلمة" data-spk="' + esc(it.w) + '">🔊</button>' +
+      '<button class="icon-btn sm fw-ok' + (known ? " on" : "") + '" title="أعرفها" data-ok="' + esc(it.w) + '">' + (known ? "✓" : "＋") + '</button>' +
+      '</div></div>';
+  }
+
+  function listHTML() {
+    var items = deck();
+    var shown = items.slice(0, fwShown);
+    var kn = knownSet(fwLang).filter(function (w) {
+      for (var i = 0; i < items.length; i++) if (items[i].w === w) return true;
+      return false;
+    }).length;
+    var pctv = items.length ? Math.round(kn / items.length * 100) : 0;
+    var head = '<div class="fw-prog"><div class="fw-prog-txt"><span>أتقنت ' + kn + ' من ' + items.length + ' كلمة</span><span>' + pctv + '%</span></div>' +
+      '<div class="fw-bar"><i style="width:' + pctv + '%"></i></div></div>';
+    if (!items.length) {
+      return head + '<div class="note" style="margin-top:14px">لا توجد كلمات مطابقة. جرّب إيقاف «المترجمة فقط» أو مسح البحث.</div>';
+    }
+    var more = items.length > fwShown ? '<div class="center-actions" style="margin-top:14px"><button class="btn ghost" id="fwMore">اعرض ' + Math.min(60, items.length - fwShown) + ' كلمة أخرى (' + (items.length - fwShown) + ' متبقية)</button></div>' : '';
+    return head + '<div class="fw-grid">' + shown.map(cardHTML).join("") + '</div>' + more;
+  }
+
+  function renderList() {
+    var host = qs("#fwList");
+    if (host) host.innerHTML = listHTML();
+  }
+
+  window.fwSetLang = function (l) { fwLang = l; fwQuery = ""; fwShown = 60; window.fwPage(); };
+  window.fwSetSize = function (n) { fwSize = +n; fwQuery = ""; fwShown = 60; window.fwPage(); };
+  window.fwToggleAr = function () { fwOnlyAr = !fwOnlyAr; fwShown = 60; window.fwPage(); };
+
+  window.fwPage = function () {
+    title("أهم ١٠٠٠ كلمة");
+    var tabs = '<div class="tabs fw-tabs">' + FW_ORDER.map(function (id) {
+      var l = langOf(id);
+      return '<button class="tab ' + (fwLang === id ? "active" : "") + '" onclick="fwSetLang(\'' + id + '\')">' + l.flag + ' ' + l.name + '</button>';
+    }).join("") + '</div>';
+    var sizes = [100, 300, 500, 1000].map(function (n) {
+      return '<button class="tab ' + (fwSize === n ? "active" : "") + '" onclick="fwSetSize(' + n + ')">' + n + '</button>';
+    }).join("");
+    var total = fwData(fwLang).length;
+    qs("#content").innerHTML = '<p class="page-intro">الكلمات الأكثر استخداماً في كل لغة، مرتبة حسب تكرارها في الحوارات اليومية — قائمة FrequencyWords مفتوحة المصدر. علّم الكلمات التي تعرفها لمتابعة تقدمك، واسمع نطق أي كلمة بضغطة.</p>' +
+      tabs +
+      '<div class="panel" style="padding:14px">' +
+      '<div class="fw-controls">' +
+      '<div class="fw-ctl"><small>حجم القائمة</small><div class="tabs" style="margin:0">' + sizes + '</div></div>' +
+      '<div class="fw-ctl"><small>الترجمة</small><div class="tabs" style="margin:0"><button class="tab ' + (fwOnlyAr ? "active" : "") + '" onclick="fwToggleAr()">' + (fwOnlyAr ? "المترجمة فقط ✓" : "كل الكلمات") + '</button></div></div>' +
+      '</div>' +
+      '<div class="chat-input" style="margin-top:12px"><input id="fwSearch" class="field" dir="auto" placeholder="ابحث عن كلمة أو معنى..." autocomplete="off" value="' + esc(fwQuery) + '"><button class="btn" id="fwClear">مسح</button></div>' +
+      '</div>' +
+      '<div id="fwList" style="margin-top:14px">' + listHTML() + '</div>' +
+      '<div class="note" style="margin-top:18px">المصدر: <b>FrequencyWords</b> برخصة MIT (<a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener" style="color:inherit">github.com/hermitdave/FrequencyWords</a>) — قوائم تكرار الكلمات المبنية على ترجمات OpenSubtitles (2018). القائمة المتاحة ' + total + ' كلمة لهذه اللغة. الترجمة العربية مكتوبة يدوياً للكلمات الأكثر تكراراً فقط. الدارجة المغربية غير متوفرة في هذه المكتبة، لذلك لا توجد قائمة لها.</div>';
+
+    var inp = qs("#fwSearch");
+    if (inp) inp.addEventListener("input", function () { fwQuery = inp.value.trim(); fwShown = 60; renderList(); });
+    var clr = qs("#fwClear");
+    if (clr) clr.addEventListener("click", function () { fwQuery = ""; if (inp) inp.value = ""; fwShown = 60; renderList(); });
+
+    var host = qs("#fwList");
+    if (host) host.addEventListener("click", function (e) {
+      var t = e.target;
+      if (!t || !t.closest) return;
+      var spk = t.closest("[data-spk]");
+      if (spk) { speak(spk.getAttribute("data-spk"), fwLang); return; }
+      var ok = t.closest("[data-ok]");
+      if (ok) {
+        var w = ok.getAttribute("data-ok");
+        var list = knownSet(fwLang);
+        var i = list.indexOf(w);
+        if (i > -1) list.splice(i, 1); else { list.push(w); db.points += 1; }
+        if (typeof save === "function") save();
+        renderList();
+        return;
+      }
+      var more = t.closest("#fwMore");
+      if (more) { fwShown += 60; renderList(); }
+    });
+  };
+
+  /* ---------- styles ---------- */
+  function injectCSS() {
+    if (qs("#fwStyle")) return;
+    var css = '' +
+      '.fw-tabs{flex-wrap:wrap}' +
+      '.fw-controls{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end}' +
+      '.fw-ctl{display:flex;flex-direction:column;gap:6px}' +
+      '.fw-ctl>small{color:var(--muted,#8b93a7);font-size:12px}' +
+      '.fw-prog{margin:4px 0 12px}' +
+      '.fw-prog-txt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#8b93a7);margin-bottom:6px}' +
+      '.fw-bar{height:8px;border-radius:99px;background:rgba(128,128,128,.22);overflow:hidden}' +
+      '.fw-bar>i{display:block;height:100%;background:linear-gradient(90deg,#e5a13b,#f0c368);border-radius:99px;transition:width .3s}' +
+      '.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}' +
+      '.fw-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(128,128,128,.22);border-radius:14px;background:rgba(128,128,128,.06)}' +
+      '.fw-card.fw-known{border-color:rgba(37,172,122,.55);background:rgba(37,172,122,.10)}' +
+      '.fw-rank{font-size:11px;color:var(--muted,#8b93a7);min-width:34px}' +
+      '.fw-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}' +
+      '.fw-word{font-size:17px;line-height:1.35;word-break:break-word}' +
+      '.fw-ar{font-size:12px;color:var(--muted,#8b93a7);line-height:1.4}' +
+      '.fw-noar{opacity:.55;font-style:italic}' +
+      '.fw-btns{display:flex;gap:6px}' +
+      '.fw-ok.on{background:#25ac7a;color:#fff;border-color:#25ac7a}' +
+      '.pgs-overlay{position:fixed;inset:0;background:rgba(8,12,24,.55);z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;direction:rtl}' +
+      '.pgs-panel{width:100%;max-width:420px;max-height:86vh;overflow:auto;background:var(--card,#fff);color:inherit;border-radius:18px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:inherit}' +
+      'body.dark .pgs-panel{background:#141d33;color:#e9edf7}' +
+      '.pgs-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}' +
+      '.pgs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(128,128,128,.22)}' +
+      '.pgs-row b{display:block;font-size:14px}.pgs-row small{display:block;font-size:11.5px;opacity:.72;margin-top:3px;line-height:1.5}' +
+      '.pgs-note{margin-top:12px;font-size:11.5px;opacity:.7;text-align:center}' +
+      '@media(max-width:520px){.fw-grid{grid-template-columns:1fr 1fr}.fw-word{font-size:15px}}';
+    var st = document.createElement("style");
+    st.id = "fwStyle";
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+
+  /* ---------- settings panel ---------- */
+  function buildTag() { return (typeof window.PG_BUILD !== "undefined" && window.PG_BUILD) ? window.PG_BUILD : "—"; }
+  function closeSettings() {
+    var el = qs("#pgSettings");
+    if (el) el.remove();
+    document.removeEventListener("keydown", escClose);
+  }
+  function escClose(e) { if (e && e.key === "Escape") closeSettings(); }
+  function settingsHTML() {
+    var dark = document.body.classList.contains("dark");
+    var slow = localStorage.getItem("polyglot-rate") === "slow";
+    return '<div class="pgs-head"><b>⚙ الإعدادات</b><button class="icon-btn sm" id="pgsClose" title="إغلاق">✕</button></div>' +
+      '<div class="pgs-row"><div><b>الوضع الليلي</b><small>ألوان داكنة مريحة للعين</small></div><button class="btn ' + (dark ? "" : "ghost") + '" id="pgsTheme">' + (dark ? "مفعّل 🌙" : "متوقف ☀️") + '</button></div>' +
+      '<div class="pgs-row"><div><b>سرعة النطق</b><small>سرعة قراءة الكلمات والجمل</small></div><button class="btn ' + (slow ? "ghost" : "") + '" id="pgsRate">' + (slow ? "بطيء 🐢" : "عادي 🔊") + '</button></div>' +
+      '<div class="pgs-row"><div><b>تثبيت التطبيق</b><small>أندرويد: قائمة ⋮ ← تثبيت التطبيق · آيفون: مشاركة ← إضافة إلى الشاشة الرئيسية</small></div></div>' +
+      '<div class="pgs-row"><div><b>التحديثات</b><small>نسخة الموقع: ' + buildTag() + '</small></div><button class="btn ghost" id="pgsUpdate">🔄 تحقق من التحديث</button></div>' +
+      '<div class="pgs-note">تقدمك وإعداداتك محفوظة على جهازك فقط.</div>';
+  }
+  function openSettings() {
+    closeSettings();
+    var o = document.createElement("div");
+    o.id = "pgSettings";
+    o.className = "pgs-overlay";
+    o.innerHTML = '<div class="pgs-panel" role="dialog" aria-label="الإعدادات">' + settingsHTML() + '</div>';
+    document.body.appendChild(o);
+    document.addEventListener("keydown", escClose);
+    o.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t === o) { closeSettings(); return; }
+      if (!t || !t.id) return;
+      var panel = qs(".pgs-panel");
+      if (t.id === "pgsClose") { closeSettings(); return; }
+      if (t.id === "pgsTheme") { var tb = qs("#themeBtn"); if (tb) tb.click(); if (panel) panel.innerHTML = settingsHTML(); return; }
+      if (t.id === "pgsRate") { var rb = qs("#rateBtn"); if (rb) rb.click(); if (panel) panel.innerHTML = settingsHTML(); return; }
+      if (t.id === "pgsUpdate") {
+        t.disabled = true; t.textContent = "جارٍ التحقق...";
+        if (typeof window.pgCheckUpdate !== "function") { t.disabled = false; t.textContent = "🔄 تحقق من التحديث"; if (typeof toast === "function") toast("تعذّر التحقق من التحديث"); return; }
+        window.pgCheckUpdate().then(function (r) {
+          t.disabled = false; t.textContent = "🔄 تحقق من التحديث";
+          if (typeof toast === "function") toast(r === true ? "يوجد تحديث جديد — اضغط زر التحديث في الأسفل" : r === false ? "أنت على أحدث إصدار ✅" : "تعذّر التحقق — تأكد من الاتصال");
+        });
+      }
+    });
+  }
+  window.pgOpenSettings = openSettings;
+
+  /* ---------- navigation ---------- */
+  function activate(btn) {
+    document.querySelectorAll(".nav").forEach(function (n) { n.classList.remove("active"); });
+    btn.classList.add("active");
+    var sb = qs("#sidebar"), bd = qs("#backdrop");
+    if (sb) sb.classList.remove("open");
+    if (bd) bd.classList.remove("show");
+    document.body.classList.remove("menu-open");
+  }
+  function addNav(icon, label, handler) {
+    var nav = qs("aside nav");
+    if (!nav) return null;
+    var b = document.createElement("button");
+    b.className = "nav";
+    b.innerHTML = "<i>" + icon + "</i> " + label;
+    b.addEventListener("click", function () { activate(b); handler(); });
+    nav.appendChild(b);
+    return b;
+  }
+  function boot() {
+    injectCSS();
+    if (typeof window.fwPage === "function") addNav("🔥", "أهم ١٠٠٠ كلمة", window.fwPage);
+    var sb = qs("#settingsBtn");
+    if (sb) {
+      var clone = sb.cloneNode(true);
+      sb.parentNode.replaceChild(clone, sb);
+      clone.addEventListener("click", function (e) { e.preventDefault(); openSettings(); });
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
