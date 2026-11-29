@@ -162,13 +162,13 @@
       '.fw-prog-txt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted,#8b93a7);margin-bottom:6px}' +
       '.fw-bar{height:8px;border-radius:99px;background:rgba(128,128,128,.22);overflow:hidden}' +
       '.fw-bar>i{display:block;height:100%;background:linear-gradient(90deg,#e5a13b,#f0c368);border-radius:99px;transition:width .3s}' +
-      '.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}' +
-      '.fw-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(128,128,128,.22);border-radius:14px;background:rgba(128,128,128,.06)}' +
+      '.fw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:10px}' +
+      '.fw-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid rgba(128,128,128,.22);border-radius:14px;background:rgba(128,128,128,.06);min-width:0}' +
       '.fw-card.fw-known{border-color:rgba(37,172,122,.55);background:rgba(37,172,122,.10)}' +
       '.fw-rank{font-size:11px;color:var(--muted,#8b93a7);min-width:34px}' +
       '.fw-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}' +
-      '.fw-word{font-size:17px;line-height:1.35;word-break:break-word}' +
-      '.fw-ar{font-size:12px;color:var(--muted,#8b93a7);line-height:1.4}' +
+      '.fw-word{font-size:17px;line-height:1.35;word-break:break-word;overflow-wrap:anywhere}' +
+      '.fw-ar{font-size:12px;color:var(--muted,#8b93a7);line-height:1.4;overflow-wrap:anywhere}' +
       '.fw-noar{opacity:.55;font-style:italic}' +
       '.fw-btns{display:flex;gap:6px}' +
       '.fw-ok.on{background:#25ac7a;color:#fff;border-color:#25ac7a}' +
@@ -179,7 +179,7 @@
       '.pgs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid rgba(128,128,128,.22)}' +
       '.pgs-row b{display:block;font-size:14px}.pgs-row small{display:block;font-size:11.5px;opacity:.72;margin-top:3px;line-height:1.5}' +
       '.pgs-note{margin-top:12px;font-size:11.5px;opacity:.7;text-align:center}' +
-      '@media(max-width:520px){.fw-grid{grid-template-columns:1fr 1fr}.fw-word{font-size:15px}}';
+      '@media(max-width:520px){.fw-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.fw-word{font-size:15px}}';
     var st = document.createElement("style");
     st.id = "fwStyle";
     st.textContent = css;
