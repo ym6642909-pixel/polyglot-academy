@@ -1,7 +1,8 @@
 /* libs2.js — most-frequent-words decks (November 2026 round).
    FrequencyWords (MIT, https://github.com/hermitdave/FrequencyWords) — top 1000 words per
    language from the 2018 OpenSubtitles word-frequency lists (fw-data.js).
-   Arabic glosses for the most frequent words are hand-written (Instinct, Nov 2026). */
+   Arabic glosses for all 1000 words per language are hand-written (Instinct, Nov 2026)
+   and ship in fw-ar-full.js, lazy-loaded when this page opens. */
 (function () {
   "use strict";
   var qs = function (s) { return document.querySelector(s); };
@@ -13,6 +14,21 @@
   var fwQuery = "";
   var fwShown = 60;
   var fwCache = {};
+  var fwArLoading = false;
+
+  /* fw-ar-full.js (~160KB, 8000 glosses) is loaded lazily the first time the words
+     page opens, so the initial page load stays light on phones. The service worker
+     caches it (?v=39) after the first fetch, so later visits work offline. */
+  function ensureFwAr(done) {
+    if (window.FW_AR_FULL === true) { done(); return; }
+    if (fwArLoading) { setTimeout(function () { ensureFwAr(done); }, 150); return; }
+    fwArLoading = true;
+    var s = document.createElement("script");
+    s.src = "fw-ar-full.js?v=39";
+    s.onload = function () { done(); };
+    s.onerror = function () { window.FW_AR_FULL = true; done(); };
+    document.head.appendChild(s);
+  }
 
   function esc(s) {
     return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -86,6 +102,7 @@
     var pctv = items.length ? Math.round(kn / items.length * 100) : 0;
     var head = '<div class="fw-prog"><div class="fw-prog-txt"><span>أتقنت ' + kn + ' من ' + items.length + ' كلمة</span><span>' + pctv + '%</span></div>' +
       '<div class="fw-bar"><i style="width:' + pctv + '%"></i></div></div>';
+    if (window.FW_AR_FULL !== true) head += '<div class="note" style="margin:6px 0 10px">جارٍ تحميل الترجمات الكاملة…</div>';
     if (!items.length) {
       return head + '<div class="note" style="margin-top:14px">لا توجد كلمات مطابقة. جرّب إيقاف «المترجمة فقط» أو مسح البحث.</div>';
     }
@@ -122,7 +139,9 @@
       '<div class="chat-input" style="margin-top:12px"><input id="fwSearch" class="field" dir="auto" placeholder="ابحث عن كلمة أو معنى..." autocomplete="off" value="' + esc(fwQuery) + '"><button class="btn" id="fwClear">مسح</button></div>' +
       '</div>' +
       '<div id="fwList" style="margin-top:14px">' + listHTML() + '</div>' +
-      '<div class="note" style="margin-top:18px">المصدر: <b>FrequencyWords</b> برخصة MIT (<a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener" style="color:inherit">github.com/hermitdave/FrequencyWords</a>) — قوائم تكرار الكلمات المبنية على ترجمات OpenSubtitles (2018). القائمة المتاحة ' + total + ' كلمة لهذه اللغة. الترجمة العربية مكتوبة يدوياً للكلمات الأكثر تكراراً فقط. الدارجة المغربية غير متوفرة في هذه المكتبة، لذلك لا توجد قائمة لها.</div>';
+      '<div class="note" style="margin-top:18px">المصدر: <b>FrequencyWords</b> برخصة MIT (<a href="https://github.com/hermitdave/FrequencyWords" target="_blank" rel="noopener" style="color:inherit">github.com/hermitdave/FrequencyWords</a>) — قوائم تكرار الكلمات المبنية على ترجمات OpenSubtitles (2018). القائمة المتاحة ' + total + ' كلمة لهذه اللغة. الترجمة العربية مكتوبة يدوياً لجميع الكلمات في القائمة. الدارجة المغربية غير متوفرة في هذه المكتبة، لذلك لا توجد قائمة لها.</div>';
+
+    ensureFwAr(function () { if (qs("#fwList")) renderList(); });
 
     var inp = qs("#fwSearch");
     if (inp) inp.addEventListener("input", function () { fwQuery = inp.value.trim(); fwShown = 60; renderList(); });
