@@ -289,7 +289,11 @@
 /* ---------- feedback widget (FormSubmit, no backend) ---------- */
 (function () {
   "use strict";
-  var ENDPOINT = "https://formsubmit.co/ajax/ym6642909@gmail.com";
+  // Locked on 2026-11-30 at his request: the form is off, and his Gmail is no longer in the code.
+  // To activate: set FEEDBACK_ON to true, put the FormSubmit endpoint back in ENDPOINT
+  // (https://formsubmit.co/ajax/<address>), then bump ?v= in index.html and the SW version in sw.js.
+  var FEEDBACK_ON = false;
+  var ENDPOINT = "";
   var SITE = "Polyglot Academy";
   function css(t) { var s = document.createElement("style"); s.textContent = t; document.head.appendChild(s); }
   css(
@@ -315,6 +319,7 @@
     ".fb-honey{position:absolute;left:-9999px;top:-9999px;opacity:0;height:0;overflow:hidden}"
   );
   function build() {
+    if (!FEEDBACK_ON || !ENDPOINT) return; // locked: no button, nothing sent anywhere
     if (document.getElementById("fb-launch")) return;
     var btn = document.createElement("button");
     btn.id = "fb-launch"; btn.className = "fb-launch"; btn.type = "button";
@@ -347,6 +352,7 @@
     var m = ov.querySelector("#fb-msg"); if (m && m.focus) m.focus();
   }
   function send(ov, close) {
+    if (!FEEDBACK_ON || !ENDPOINT) return; // locked
     var status = ov.querySelector("#fb-status");
     var msg = ov.querySelector("#fb-msg").value.trim();
     if (msg.length < 3) { status.className = "fb-status fb-err"; status.textContent = "اكتب رسالة أولاً 🙂"; return; }

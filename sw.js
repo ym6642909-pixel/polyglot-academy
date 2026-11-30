@@ -1,8 +1,8 @@
-/* Polyglot Academy service worker — polyglot-v3
+/* Polyglot Academy service worker — polyglot-v4
    Cache-first for versioned assets (…?v=N, treated as immutable per version),
    network-first for everything else (pages, manifest) with cache fallback.
    Same-origin GET requests only; API calls and cross-origin traffic bypass. */
-const CACHE = 'polyglot-v3'
+const CACHE = 'polyglot-v4'
 
 self.addEventListener('install', () => {
   self.skipWaiting()
