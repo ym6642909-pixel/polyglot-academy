@@ -143,3 +143,20 @@ body.dark .g-simple>b{color:#a99fff}
 body.dark .g-example{background:#26240f;border-color:#6b5a20}
 body.dark .g-example>b{color:#e8c96a}
 body.dark .g-table>summary{background:#141a36;border-color:#3a3f7d;color:#a99fff}
+
+.unit-list{display:grid;gap:10px}
+.u-group{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.u-group>summary{display:flex;align-items:center;gap:11px;padding:12px 14px;cursor:pointer;list-style:none;user-select:none}
+.u-group>summary::-webkit-details-marker{display:none}
+.u-group>summary::after{content:"▾";color:var(--muted);font-size:12px;transition:transform .15s;flex-shrink:0}
+.u-group[open]>summary::after{transform:rotate(180deg)}
+.u-num{width:30px;height:30px;border-radius:9px;background:#f1efff;color:#6459ca;display:grid;place-items:center;font-weight:800;flex-shrink:0}
+.u-meta{flex:1;min-width:0}
+.u-meta b{font-size:12px;display:block}
+.u-meta small{font-size:9px;color:var(--muted)}
+.u-best{font-size:10px;color:var(--purple);flex-shrink:0}
+.u-track{width:70px;margin:0;flex-shrink:0}
+.u-group .lesson-list{padding:4px 14px 0}
+.u-foot{padding:10px 14px 14px}
+body.dark .u-group{background:#16203a;border-color:#263350;box-shadow:0 12px 35px #00000030}
+body.dark .u-num{background:#232c52;color:#a99fff}
