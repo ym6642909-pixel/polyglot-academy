@@ -48,7 +48,8 @@ function lesson(id,i){lang=id;unitIndex=i;let l=LANGS.find(x=>x.id===id),u=units
 let gr="";
 if(g){
 let scOf=r=>{let sc=-1;for(let k2=r.length-1;k2>=0;k2--){if(/[A-Za-zА-Яа-яЁёÀ-ÿÇĞİÖŞÜçğıöşü\u4e00-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(r[k2])||(id==="ma"&&MA_LAT[r[k2]])){sc=k2;break}}return sc};
-let cellHTML=(c,k,sc)=>`<td dir="auto">${c}${k===sc?` <button class="icon-btn sm" onclick="speak('${c.replace(/'/g,"\\'")}','${id}')">🔊</button>${arOf(c,id)?`<div class="py ar-pron" dir="rtl">${arOf(c,id)}</div>`:""}${id==="ma"?pyHTML(c,id)+egyHTML(c,id):""}`:""}</td>`;
+let cleanSpeak=s=>{let t=s.replace(/\([^)]*[\u0600-\u06FF][^)]*\)/g," ").replace(/[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g,"");t=t.split("/").map(x=>x.trim()).filter(Boolean).join(" / ");return t.replace(/[()（）]/g," ").replace(/\s{2,}/g," ").trim()};
+let cellHTML=(c,k,sc)=>{let has=/[A-Za-zА-Яа-яЁёÀ-ÿÇĞİÖŞÜçğıöşü一-鿿぀-ヿ가-힯]/.test(c)||(id==="ma"&&MA_LAT[c]);if(!has)return `<td dir="auto">${c}</td>`;let sp=cleanSpeak(c)||c;return `<td dir="auto">${c} <button class="icon-btn sm" onclick="speak('${sp.replace(/'/g,"\\'")}','${id}')">🔊</button>${arOf(c,id)?`<div class="py ar-pron" dir="rtl">${arOf(c,id)}</div>`:""}${id==="ma"?pyHTML(c,id)+egyHTML(c,id):""}</td>`};
 let rowHTML=r=>`<tr>${r.map((c,k)=>cellHTML(c,k,scOf(r))).join("")}</tr>`;
 let steps=(g[1].match(/[^.؟!؛]+[.؟!؛]?\s*/g)||[g[1]]).map(x=>x.trim()).filter(Boolean);
 let stepsHTML=steps.length>1?`<ol class="g-steps">${steps.map(x=>`<li>${x}</li>`).join("")}</ol>`:`<p class="g-one">${g[1]}</p>`;
