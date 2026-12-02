@@ -3,6 +3,7 @@
    To grow: add lessons to the units data and list their indices here (uncovered lessons still show, as fallback groups). */
 const UNIT_GROUPS={
  "A1":[{t:"الأساسيات والتعارف",lessons:[0,1,2]},{t:"الحياة اليومية",lessons:[3,4,5]},{t:"البيت والوصف",lessons:[6,7,8]}],
+ "A1|es":[{t:"الأساسيات والتعارف",lessons:[0,1,2]},{t:"الحياة اليومية",lessons:[3,4,5]},{t:"البيت والوصف",lessons:[6,7,8]},{t:"الناس والمهن",lessons:[9,10,11]},{t:"الطقس والخروج",lessons:[12,13,14]}],
  "A2":[{t:"التسوق والتنقل",lessons:[0,1,2]},{t:"العمل والهوايات",lessons:[3,4,5]},{t:"الأماكن والمناسبات",lessons:[6,7,8]}],
  "B1":[{t:"السفر والتعبير",lessons:[0,1,2]},{t:"الخطط والتعاملات",lessons:[3,4,5]},{t:"الخدمات والمعاملات",lessons:[6,7,8]}],
  "B2":[{t:"العمل والحياة العصرية",lessons:[0,1,2]},{t:"المجتمع والثقافة",lessons:[3,4,5]},{t:"السكن والأنشطة",lessons:[6,7,8]}],
